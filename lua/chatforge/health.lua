@@ -29,8 +29,8 @@ local function check_providers()
         end
         done = true
       end)
-      local start = vim.loop.hrtime()
-      while not done and (vim.loop.hrtime() - start) < 2.5e9 do
+      local start = vim.uv.hrtime()
+      while not done and (vim.uv.hrtime() - start) < 2.5e9 do
         vim.cmd("sleep 10m")
       end
       if not done then
@@ -55,7 +55,7 @@ function M.check()
     vim.health.error("curl was not found in $PATH")
   end
 
-  local cfg, loaded = configured_values()
+  local _, loaded = configured_values()
   if loaded then
     vim.health.ok("Plugin configuration is loaded")
   else
