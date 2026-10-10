@@ -40,8 +40,15 @@ local function target_bufnr_for_block(idx)
   return fallback_target_bufnr()
 end
 
+-- a window is usable only if it exists and is not showing a chatforge buffer
+local function usable_source_win(win)
+  return win
+    and vim.api.nvim_win_is_valid(win)
+    and not state.is_plugin_buf(vim.api.nvim_win_get_buf(win))
+end
+
 local function focus_source_window(bufnr)
-  if state.source_winnr and vim.api.nvim_win_is_valid(state.source_winnr) then
+  if usable_source_win(state.source_winnr) then
     vim.api.nvim_set_current_win(state.source_winnr)
     if vim.api.nvim_win_get_buf(state.source_winnr) ~= bufnr then
       vim.api.nvim_win_set_buf(state.source_winnr, bufnr)
@@ -97,9 +104,9 @@ local function use_source_buffer_for_path(path)
   local win = find_window_for_buf(bufnr)
   if not win then
     win = state.source_winnr
-    if not win or not vim.api.nvim_win_is_valid(win) then
+    if not usable_source_win(win) then
       win = vim.api.nvim_get_current_win()
-      if state.is_plugin_buf(vim.api.nvim_win_get_buf(win)) then
+      if not usable_source_win(win) then
         win = nil
       end
     end
@@ -118,6 +125,18 @@ local function use_source_buffer_for_path(path)
 end
 
 local function write_buffer_to_disk(bufnr)
+     -- Ensure we are not streaming to a plugin buffer (like the input buffer)
+     if vim.startswith(vim.api.nvim_buf_get_name(bufnr), "chatforge://") then
+       -- Try to use the source buffer if it's set and not a plugin buffer
+       if state.source_bufnr and vim.api.nvim_buf_is_valid(state.source_bufnr) and not vim.startswith(vim.api.nvim_buf_get_name(state.source_bufnr), "chatforge://") then
+         bufnr = state.source_bufnr
+         block.target_bufnr = bufnr
+       else
+         vim.notify("[chatforge] Cannot stream to a plugin buffer and no valid source buffer is set.", vim.log.levels.ERROR)
+         return false
+       end
+     end
+     
   if not bufnr or not vim.api.nvim_buf_is_valid(bufnr) then
     return false
   end
@@ -265,6 +284,18 @@ end
 -- Bring every other staged block sharing this buffer up to the post-edit
 -- tick so only genuine external edits are ever reported as stale.
 local function sync_sibling_changedticks(bufnr, exclude_idx)
+     -- Ensure we are not streaming to a plugin buffer (like the input buffer)
+     if vim.startswith(vim.api.nvim_buf_get_name(bufnr), "chatforge://") then
+       -- Try to use the source buffer if it's set and not a plugin buffer
+       if state.source_bufnr and vim.api.nvim_buf_is_valid(state.source_bufnr) and not vim.startswith(vim.api.nvim_buf_get_name(state.source_bufnr), "chatforge://") then
+         bufnr = state.source_bufnr
+         block.target_bufnr = bufnr
+       else
+         vim.notify("[chatforge] Cannot stream to a plugin buffer and no valid source buffer is set.", vim.log.levels.ERROR)
+         return false
+       end
+     end
+     
   if not bufnr or not vim.api.nvim_buf_is_valid(bufnr) then
     return
   end
@@ -488,6 +519,18 @@ function M.start_stream_preview(idx, block)
     state.source_bufnr = bufnr
   end
 
+     -- Ensure we are not streaming to a plugin buffer (like the input buffer)
+     if vim.startswith(vim.api.nvim_buf_get_name(bufnr), "chatforge://") then
+       -- Try to use the source buffer if it's set and not a plugin buffer
+       if state.source_bufnr and vim.api.nvim_buf_is_valid(state.source_bufnr) and not vim.startswith(vim.api.nvim_buf_get_name(state.source_bufnr), "chatforge://") then
+         bufnr = state.source_bufnr
+         block.target_bufnr = bufnr
+       else
+         vim.notify("[chatforge] Cannot stream to a plugin buffer and no valid source buffer is set.", vim.log.levels.ERROR)
+         return false
+       end
+     end
+     
   if not bufnr or not vim.api.nvim_buf_is_valid(bufnr) then
     return false
   end
