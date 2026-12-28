@@ -14,7 +14,7 @@
 
 local M = {}
 
-M.version = "0.4.0"
+M.version = "0.4.1"
 
 function M.setup(opts)
   local config  = require("chatforge.config")

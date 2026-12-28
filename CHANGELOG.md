@@ -4,6 +4,13 @@ All notable changes to ChatForge are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
+## [0.4.1] - 2026-12-28
+
+### Fixed
+
+- Streaming a reply could load the source buffer into the chat window when the chat window was focused mid-stream. The chat window now keeps its own buffer for the whole response.
+- Event loop access uses `vim.uv`, the current name of the libuv binding, instead of the deprecated `vim.loop`.
+
 ## [0.4.0] - 2026-08-20
 
 ### Added

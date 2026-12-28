@@ -73,7 +73,7 @@ Both optional plugins are detected by `:checkhealth chatforge`.
 ```lua
 {
   "RichardOyelowo/chatforge.nvim",
-  version = "v0.4.0",
+  version = "v0.4.1",
   -- No external plugin dependencies. Only `curl` on $PATH is required at runtime.
   cmd = {
     "Chat",
